@@ -685,7 +685,7 @@ function checar(cond, msg) { (cond ? ok : falhas).push(msg); if (!cond) console.
   await p.evaluate(() => { App.estado.secaoBiblioteca = 'todos'; App.ir('biblioteca'); }); await p.waitForSelector('.cats-bib [data-cat="acervo"]');
   await p.click('.cats-bib [data-cat="acervo"]'); await p.waitForSelector('.obra-card', { timeout: 10000 });
   const nObras = await p.locator('.obra-card').count();
-  checar(nObras === 18 && !(await p.$('.obra-card[data-obra="didaque"]')), 'Acervo: 18 publicações; traduções em revisão não aparecem para o leitor');
+  checar(nObras === 17 && !(await p.$('.obra-card[data-obra="didaque"]')), 'Acervo: 17 publicações; traduções em revisão não aparecem para o leitor');
   checar(await p.locator('.subcats-acervo .chip').count() === 9 && !(await p.$('#acervo-admin')), 'Acervo: oito subcategorias e sem administração para leitor');
   await p.click('.subcats-acervo [data-subcat="pais"]'); await p.waitForTimeout(150);
   const pais = await p.$$eval('.obra-card', els => els.map(e => e.dataset.obra));
@@ -693,7 +693,7 @@ function checar(cond, msg) { (cond ? ok : falhas).push(msg); if (!cond) console.
   await p.click('.subcats-acervo [data-subcat="todas"]'); await p.selectOption('#acervo-idioma', 'pt'); await p.waitForTimeout(150);
   checar((await p.$$eval('.obra-card .obra-tipo', els => els.every(e => /Português/.test(e.textContent)))) && await p.locator('.obra-card').count() >= 8, 'Acervo: filtro de idioma (português)');
   await p.selectOption('#acervo-idioma', ''); await p.selectOption('#acervo-acesso', 'app'); await p.waitForTimeout(150);
-  checar(await p.locator('.obra-card .selo-obra.fonte').count() === 0 && await p.locator('.obra-card').count() === 8, 'Acervo: filtro “Ler no app”');
+  checar(await p.locator('.obra-card .selo-obra.fonte').count() === 0 && await p.locator('.obra-card').count() === 7, 'Acervo: filtro “Ler no app”');
   await p.selectOption('#acervo-acesso', '');
   // ficha com identificação completa
   await p.click('.obra-card[data-obra="artigo-jesus-historico"]'); await p.waitForSelector('.ficha-obra'); await p.waitForTimeout(250);

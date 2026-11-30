@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "atualizadoEm": "2026-11-06",
+ "atualizadoEm": "2026-11-29",
  "nota": "Acervo inicial do ATOS 2. Cada publicação tem procedência e licença conferidas (verificacao). Textos integrais só de obras em domínio público; as demais aparecem com dados bibliográficos e link para a publicação original. Traduções do ATOS 2 ficam em revisão até a aprovação editorial.",
  "publicacoes": [
   {
@@ -306,47 +306,6 @@
    "situacao": "publicado"
   },
   {
-   "id": "credo-apostolico-dodds",
-   "tipo": "estudo",
-   "categoria": "cristocentrica",
-   "titulo": "Exposição do Credo Apostólico",
-   "tituloOriginal": "Exposition of the Apostles' Creed",
-   "autor": "James Dodds",
-   "autorDatas": "1831–1907",
-   "tradicao": "Protestante (Escócia). A denominação do autor não foi confirmada nas fontes consultadas.",
-   "ano": "1896",
-   "edicao": "Edição de 1896 (série de manuais para classes bíblicas).",
-   "descricao": "Explica artigo por artigo o Credo Apostólico — Deus Pai, Jesus Cristo, sua concepção, morte, ressurreição, ascensão e volta, o Espírito Santo, a Igreja, o perdão, a ressurreição e a vida eterna —, reunindo as passagens das Escrituras em que cada artigo se apoia. Inclui notas e um apêndice com credos antigos.",
-   "temas": [
-    "Jesus Cristo e sua divindade",
-    "Doutrina dos apóstolos",
-    "Teologia bíblica"
-   ],
-   "idioma": "en",
-   "acesso": "integral",
-   "arquivo": "acervo/textos/credo-apostolico-dodds.json",
-   "fonte": {
-    "nome": "Edição de 1896; texto digital em domínio público"
-   },
-   "licenca": {
-    "codigo": "dominio-publico",
-    "nome": "Domínio público",
-    "detalhe": "Publicada em 1896; o autor morreu em 1907. Em domínio público no Brasil e nos EUA."
-   },
-   "procedencia": {
-    "arquivo": "Arquivo digital de domínio público (registro completo em docs/acervo-procedencia.md, no repositório do ATOS 2)",
-    "tratamento": "Retirados o cabeçalho, o rodapé e o sumário. Texto conferido palavra por palavra."
-   },
-   "verificacao": {
-    "direitos": "verificado",
-    "em": "2026-11-06",
-    "por": "Curadoria inicial (Claude)",
-    "editorialEm": "2026-11-06",
-    "editorialPor": "Curadoria inicial (Claude) — confirme na administração"
-   },
-   "situacao": "publicado"
-  },
-  {
    "id": "95-teses",
    "tipo": "documento",
    "categoria": "documentos",
@@ -387,50 +346,6 @@
     "editorialPor": "Publicado no Mural desde a v1.7"
    },
    "situacao": "publicado"
-  },
-  {
-   "id": "credo-apostolico",
-   "tipo": "documento",
-   "categoria": "documentos",
-   "titulo": "O Credo Apostólico",
-   "tituloOriginal": "Symbolum Apostolorum",
-   "autor": "Igreja antiga (texto tradicional latino)",
-   "autorDatas": "forma atual por volta do século VIII",
-   "tradutor": "Tradução do ATOS 2 a partir do latim, com apoio de IA",
-   "tradicao": "Comum a católicos e protestantes; as Igrejas ortodoxas usam o Credo Niceno-Constantinopolitano.",
-   "ano": "séculos II–VIII",
-   "edicao": "Texto latino tradicional (textus receptus), em domínio público.",
-   "descricao": "Resumo antigo da fé cristã, ligado ao batismo, que confessa Deus Pai, a vida, a morte e a ressurreição de Jesus Cristo, o Espírito Santo, a Igreja e a vida eterna. Com notas sobre expressões que as tradições traduzem de formas diferentes.",
-   "temas": [
-    "Jesus Cristo e sua divindade",
-    "Doutrina dos apóstolos",
-    "Morte e ressurreição"
-   ],
-   "idioma": "pt",
-   "acesso": "integral",
-   "arquivo": "acervo/textos/credo-apostolico.json",
-   "fonte": {
-    "nome": "Texto latino tradicional; tradução do ATOS 2"
-   },
-   "licenca": {
-    "codigo": "dominio-publico",
-    "nome": "Original em domínio público; tradução do ATOS 2",
-    "detalhe": "Texto antigo, sem direitos autorais. A tradução é redação do ATOS 2, feita com apoio de IA, e precisa de revisão editorial antes de ser publicada."
-   },
-   "procedencia": {
-    "arquivo": "Tradução própria (app/acervo/textos/credo-apostolico.json)",
-    "tratamento": "Rascunho para revisão: conferir com o latim e com traduções de uso litúrgico."
-   },
-   "origem": {
-    "tipo": "traducao-atos2",
-    "ia": true
-   },
-   "verificacao": {
-    "direitos": "verificado",
-    "em": "2026-11-06",
-    "por": "Curadoria inicial (Claude)"
-   },
-   "situacao": "revisao"
   },
   {
    "id": "credo-niceno-constantinopolitano",

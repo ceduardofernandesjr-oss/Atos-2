@@ -28,8 +28,6 @@ OBRAS = [
      'codificacao': 'latin-1', 'secao': r'^(PREFACE|CHAPTER [IVXL]+\.)$', 'sub': r'^[IVXL]+\.$', 'sumario': (r'^CONTENTS$', r'^CHAPTER I\.$')},
     {'id': 'vida-sao-paulo-stalker', 'pasta': 'The-Life-of-St.-Paul_21828', 'arquivo': '21828.txt',
      'secao': r'^(FOREWORD|CHAPTER [IVXL]+|HINTS TO TEACHERS AND QUESTIONS FOR PUPILS)$', 'sumario': (r'^CONTENTS$', r'^FOREWORD$'), 'sub': r'^\d+\. '},
-    {'id': 'credo-apostolico-dodds', 'pasta': 'Exposition-of-the-Apostles-Creed_13652', 'arquivo': '13652.txt',
-     'secao': r'^(EDITORIAL NOTE|PREFATORY NOTE|INTRODUCTION|ARTICLE \d+|APPENDIX|TRANSCRIBER\'S CHANGES:--|FOOTNOTES)$', 'sumario': (r'^EXPOSITION$', r'^EDITORIAL NOTE$', 1), 'sub': r'^\s*SECTION \d'},
 ]
 
 def ler(caminho, cod):

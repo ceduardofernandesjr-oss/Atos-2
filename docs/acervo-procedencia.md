@@ -21,7 +21,6 @@ Obtidos por `git clone` do espelho público **GITenberg** no GitHub (`github.com
 | galatas-lutero | Lutero, *Comentário a Gálatas*, trad. condensada de Theodore Graebner | nº 1549 (`1549.txt`) | Obra de 1535. O tradutor morreu em 1950 e a tradução está em domínio público no Brasil desde 01/01/2021. O Gutenberg a liberou nos EUA. |
 | julgamento-morte-jesus-stalker | James Stalker, *The Trial and Death of Jesus Christ* (1894) | nº 21814 (`21814-8.txt`, latin-1; o `21814.txt` do espelho tinha só 4 KB) | O autor morreu em 1927. |
 | vida-sao-paulo-stalker | James Stalker, *The Life of St. Paul* (ed. revista de 1912) | nº 21828 (`21828.txt`) | Autor (m. 1927) e autor da apresentação, W. W. White (m. 1944): os dois morreram há mais de 70 anos. Publicada nos EUA em 1912. |
-| credo-apostolico-dodds | James Dodds, *Exposition of the Apostles’ Creed* (1896) | nº 13652 (`13652.txt`) | O autor morreu em 1907. |
 
 ### Descartados na verificação
 
@@ -32,7 +31,7 @@ Obtidos por `git clone` do espelho público **GITenberg** no GitHub (`github.com
 
 ## 2. Traduções do ATOS 2 (rascunhos em revisão)
 
-Credo Apostólico (latim), Credo Niceno-Constantinopolitano (grego, 381), Definição de Calcedônia (grego, 451, trecho central) e Didaquê (grego, ed. Briênios, 1883). Os originais são de domínio público.
+Credo Niceno-Constantinopolitano (grego, 381), Definição de Calcedônia (grego, 451, trecho central) e Didaquê (grego, ed. Briênios, 1883). Os originais são de domínio público.
 
 As traduções foram feitas com apoio de IA e marcadas `origem.ia = true`. Ficam com `situacao: "revisao"`, invisíveis para os leitores, até que um editor confira o texto com o original e aprove na administração do acervo.
 
@@ -51,7 +50,7 @@ Critérios da tradução:
 - quando o autor segue a Vulgata e o sentido muda (em Lutero: Isaías 3:12, Isaías 10:22-23, Oseias 13:9), traduz-se a leitura dele;
 - referências no formato “Livro capítulo:versículo”, para ficarem tocáveis no leitor.
 
-Ordem prevista para as próximas traduções: Vida de São Paulo (Stalker), Imitação de Cristo, Julgamento e morte de Jesus (Stalker), Comentário a Gálatas (Lutero), Confissões (Agostinho), Credo Apostólico (Dodds).
+Ordem prevista para as próximas traduções: Vida de São Paulo (Stalker), Imitação de Cristo, Julgamento e morte de Jesus (Stalker), Comentário a Gálatas (Lutero), Confissões (Agostinho).
 
 Para Agostinho, Kempis e Lutero, o ideal na revisão é conferir com o original latino (ou alemão, no caso de Lutero), já que a base é uma tradução inglesa.
 

@@ -775,14 +775,26 @@
   }
 
   function muralCuriosidades(area) {
-    var lista = A2Mural.CURIOSIDADES, dia = Math.floor(Date.parse(UI.hoje()) / 864e5) % lista.length;
-    area.appendChild(h('div.secao', h('h2', 'Curiosidade do dia')));
-    area.appendChild(cardCuriosidade(lista[dia], true));
-    area.appendChild(h('div.cartao.curio.teses-chamada', h('span.selo', 'Reforma'), h('h3', 'As 95 Teses de Martinho Lutero'),
+    var lista = A2Mural.CURIOSIDADES, topicos = A2Mural.TOPICOS, sel = App.estado.muralTopico || '';
+    if (sel && topicos.indexOf(sel) < 0) sel = '';
+    var dia = Math.floor(Date.parse(UI.hoje()) / 864e5) % lista.length;
+    function conta(t) { return lista.filter(function (c) { return c.topico === t; }).length; }
+    area.appendChild(h('div.chips', [['', 'Todas ' + lista.length]].concat(topicos.map(function (t) { return [t, t + ' ' + conta(t)]; })).map(function (x) {
+      return h('button.chip', { 'aria-pressed': String(sel === x[0]), on: { click: function () { App.estado.muralTopico = x[0]; App.recarregar(); } } }, x[1]);
+    })));
+    if (!sel) {
+      area.appendChild(h('div.secao', h('h2', 'Curiosidade do dia')));
+      area.appendChild(cardCuriosidade(lista[dia], true));
+    }
+    if (!sel || sel === 'Reforma') area.appendChild(h('div.cartao.curio.teses-chamada', h('span.selo', 'Reforma'), h('h3', 'As 95 Teses de Martinho Lutero'),
       h('p', 'O documento de 1517 que deu início à Reforma Protestante, em tradução própria para o português, com contexto, glossário e as passagens bíblicas citadas.'),
       h('button.bt.ouro', { on: { click: function () { App.estado.muralAba = 'teses'; App.recarregar(); } } }, 'Ler as 95 Teses')));
-    area.appendChild(h('div.secao', h('h2', 'Todas as curiosidades')));
-    lista.forEach(function (c, i) { if (i !== dia) area.appendChild(cardCuriosidade(c)); });
+    (sel ? [sel] : topicos).forEach(function (t) {
+      var itens = lista.filter(function (c, i) { return c.topico === t && (sel || i !== dia); });
+      if (!itens.length) return;
+      area.appendChild(h('div.secao', h('h2', t)));
+      itens.forEach(function (c) { area.appendChild(cardCuriosidade(c)); });
+    });
     area.appendChild(h('p.sub', { style: { marginTop: '12px' } }, 'As curiosidades históricas foram conferidas nas fontes indicadas. Datas antigas costumam ser aproximadas.'));
   }
 

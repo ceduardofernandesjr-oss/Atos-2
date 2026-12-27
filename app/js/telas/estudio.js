@@ -1178,7 +1178,7 @@
     wrap.appendChild(h('div.grupo-painel', h('span.rot-grupo', 'Texto'), h('div.linha-bts',
       h('button.bt.peq', { on: { click: function () { adicionarTexto('livre'); } } }, ico('texto'), 'Texto'),
       h('button.bt.peq', { on: { click: function () { adicionarTexto('assinatura'); } } }, ico('editar'), 'Assinatura'),
-      h('button.bt.peq#ed-add-marca', { on: { click: function () { adicionarTexto('marca'); } } }, ico('cruz'), 'Marca Atos 2'))));
+      null)));
     BIBLIOTECA.forEach(function (g) {
       wrap.appendChild(h('div.grupo-painel', h('span.rot-grupo', g.grupo), h('div.biblioteca', g.itens.map(function (it) {
         var cv = h('canvas', { width: 112, height: 112, 'aria-hidden': 'true' });
@@ -1195,6 +1195,7 @@
     wrap.appendChild(h('div.pn-topo', h('b', 'Camadas'), h('div.esp'), h('small.sub', 'A de cima aparece na frente')));
     var lista = h('ul.lista-camadas');
     cs.slice().reverse().forEach(function (c) {
+      if (c.papel === 'marca') return;   // a marca é o rodapé fixo, fora das camadas
       var sel = c.id === E.sel;
       var li = h('li' + (sel ? '.sel' : ''),
         h('button.cam-nome', { type: 'button', 'aria-pressed': String(sel), on: { click: function () { E.sel = c.id; montarPainel(); desenharSobre(); } } },

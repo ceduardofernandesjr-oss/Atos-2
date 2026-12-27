@@ -390,7 +390,7 @@
     }
 
     spec.camadas.forEach(function (c) {
-      if (c.visivel === false) return;
+      if (c.visivel === false || c.papel === 'marca') return;   // a marca agora é o rodapé fixo, desenhado ao final
       if (c.tipo === 'elemento') { caixas[c.id] = desenharElemento(g, c, W, H, u); return; }
       if (c.papel === 'versiculo' && blocoV) {
         g.save(); g.translate(blocoV.px, blocoV.py); g.rotate(blocoV.rot); g.translate(-blocoV.px, -blocoV.py);
@@ -429,6 +429,12 @@
     });
     g.shadowColor = 'transparent'; g.globalAlpha = 1;
 
+    // rodapé fixo (logo + ATOS 2): aparece no editor, nas prévias e em tudo o que é baixado ou compartilhado
+    await A2Cartao.fontesProntas();
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    A2Cartao.rodape(g, canvas.width, canvas.height, await A2Cartao.logo(), true);
+    g.restore();
+
     // converte as caixas para px do canvas
     Object.keys(caixas).forEach(function (k) {
       var b = caixas[k]; if (!b) { delete caixas[k]; return; }
@@ -451,17 +457,8 @@
     desenharElemento(g, el, n, n, n / 540);
   }
 
-  // Versão de saída da arte: sempre com o rodapé fixo (logo + ATOS 2). A camada "Marca Atos 2" do editor
-  // não é desenhada aqui, para a marca não aparecer duas vezes.
-  async function desenharParaSaida(canvas, spec, larguraAlvo) {
-    var s = JSON.parse(JSON.stringify(A2Arte.migrar(spec)));
-    s.camadas.forEach(function (c) { if (c.papel === 'marca') c.visivel = false; });
-    var r = await desenhar(canvas, s, larguraAlvo);
-    await A2Cartao.fontesProntas();
-    var g = canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);   // o rodapé usa pixels reais do arquivo
-    A2Cartao.rodape(g, canvas.width, canvas.height, await A2Cartao.logo(), true);
-    return r;
-  }
+  // Versão de saída = a própria desenhar (o rodapé fixo já faz parte do desenho).
+  function desenharParaSaida(canvas, spec, larguraAlvo) { return desenhar(canvas, spec, larguraAlvo); }
 
   // Exporta a arte (PNG ou JPG) no tamanho real do formato, com o rodapé do app
   async function exportar(spec, opcoes) {

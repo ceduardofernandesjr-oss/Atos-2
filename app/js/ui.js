@@ -99,15 +99,20 @@
     (raiz || document).querySelectorAll('[data-ico]').forEach(function (el) { if (!el.firstChild) el.innerHTML = icone(el.dataset.ico).innerHTML; });
   }
 
-  // Logotipo: chama (Atos 2:3) sobre o livro aberto, em dourado, dentro de um selo azul.
+  // Logotipo (v2.9.1): livro aberto com a chama do Pentecostes (Atos 2:3) sobre ele, em traço simples.
+  // marcaSvg: só a marca, numa cor (usada nas imagens). logo: a marca num selo azul-marinho (ícone do app).
+  function marcaPartes(cor, classes) {
+    return '<g transform="translate(60 64) scale(.5) translate(-60 -106)"><path' + (classes ? ' class="lg-chama"' : '') + ' d="M62 8 C64 30 86 46 86 74 C86 92 74 106 60 106 C46 106 34 94 34 78 C34 64 42 56 48 46 C50 54 54 60 60 62 C66 50 58 28 62 8 Z" fill="' + cor + '"/></g>' +
+      '<path' + (classes ? ' class="lg-livro"' : '') + ' d="M18 72 C36 66 52 70 60 82 C68 70 84 66 102 72 V98 C84 92 68 96 60 108 C52 96 36 92 18 98 Z" fill="none" stroke="' + cor + '" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path' + (classes ? ' class="lg-livro"' : '') + ' d="M60 82V108" stroke="' + cor + '" stroke-width="5" stroke-linecap="round"/>';
+  }
+  function marcaSvg(cor, tam) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="' + (tam || 120) + '" height="' + (tam || 120) + '" aria-hidden="true">' + marcaPartes(cor, false) + '</svg>';
+  }
   function logo(tam, semFundo) {
     var fundo = semFundo ? '' : '<rect class="lg-fundo" x="2" y="2" width="116" height="116" rx="30" fill="#14284B"/><rect class="lg-borda" x="7" y="7" width="106" height="106" rx="26" fill="none" stroke="#C7A56B" stroke-opacity=".45" stroke-width="1.2"/>';
-    return '<svg viewBox="0 0 120 120" width="' + (tam || 120) + '" height="' + (tam || 120) + '" role="img" aria-label="ATOS 2">' + fundo +
-      '<defs><linearGradient id="lg-ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1D9A4"/><stop offset="1" stop-color="#B98E4E"/></linearGradient></defs>' +
-      '<path class="lg-chama" d="M60 23c3 9 13 14 13 27 0 8-6 13-13 13s-13-5-13-13c0-7 4-10 6-15 1 4 3 6 6 7-1-7 0-13 1-19z" fill="url(#lg-ch)"/>' +
-      '<path class="lg-miolo" d="M60 43c1.5 4 5 6 5 11 0 3.5-2.3 5.6-5 5.6s-5-2.1-5-5.6c0-3 1.6-4.4 2.6-6.6.4 1.6 1.4 2.6 2.4 3 0-2.7-.3-5 0-7.4z" fill="#14284B" fill-opacity=".55"/>' +
-      '<path class="lg-livro" d="M22 72c14-4 28-2 38 6 10-8 24-10 38-6v22c-14-4-28-2-38 6-10-8-24-10-38-6z" fill="none" stroke="#E9D3A1" stroke-width="3.2" stroke-linejoin="round"/>' +
-      '<path class="lg-livro" d="M60 78v22" stroke="#E9D3A1" stroke-width="3.2" stroke-linecap="round"/></svg>';
+    var corpo = semFundo ? marcaPartes('#D9B97A', true) : '<g transform="translate(60 60.5) scale(.72) translate(-60 -61.5)">' + marcaPartes('#D9B97A', true) + '</g>';
+    return '<svg viewBox="0 0 120 120" width="' + (tam || 120) + '" height="' + (tam || 120) + '" role="img" aria-label="ATOS 2">' + fundo + corpo + '</svg>';
   }
 
   // ---------- avisos ----------
@@ -213,7 +218,7 @@
   // A IA só existe na prévia do claude.ai (capacidade sample); na versão publicada os botões de IA somem
   Object.defineProperty(root.App, 'temIA', { configurable: true, get: function () { return !!(root.claude && root.claude.use); } });
   root.Telas = root.Telas || {};
-  root.UI = { h: h, icone: icone, preencherIcones: preencherIcones, logo: logo, aviso: aviso, folha: folha, fecharTodas: fecharTodas, temFolha: temFolha, trocar: trocar,
+  root.UI = { h: h, icone: icone, preencherIcones: preencherIcones, logo: logo, marcaSvg: marcaSvg, aviso: aviso, folha: folha, fecharTodas: fecharTodas, temFolha: temFolha, trocar: trocar,
     confirmar: confirmar, perguntar: perguntar, copiar: copiar, hoje: hoje, agoraHora: agoraHora, dataLonga: dataLonga, dataCurta: dataCurta,
     uid: uid, pct: pct, textoComItalico: textoComItalico, plano: plano, MESES: MESES };
 })(window);

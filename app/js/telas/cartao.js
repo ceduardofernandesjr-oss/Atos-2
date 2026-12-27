@@ -43,35 +43,48 @@
     await Promise.race([Promise.all(['400 40px "Literata"', 'italic 400 40px "Literata"', '600 40px "Cormorant Garamond"', '700 40px "Manrope"', '500 40px "Manrope"']
       .map(function (f) { return document.fonts.load(f); })), new Promise(function (r) { setTimeout(r, 2500); })]);
   }
-  var logoImg = null;
-  function logo() {
-    if (!logoImg) logoImg = new Promise(function (res) {
+  // ---------------------------------------------------------------- marca d'água (logo + nome do app)
+  // Sem faixa nem sombra: só a marca e o nome, na cor que combina com o fundo (claro sobre fundo escuro, azul-marinho sobre fundo claro).
+  var CLARO = '#FFFFFF', ESCURO = '#14284B', CREME = '#F1E4C3', marcas = {};
+  function marcaImg(cor) {
+    if (!marcas[cor]) marcas[cor] = new Promise(function (res) {
       var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); };
-      i.src = URL.createObjectURL(new Blob([UI.logo(120).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: 'image/svg+xml' }));
+      i.src = URL.createObjectURL(new Blob([UI.marcaSvg(cor, 240)], { type: 'image/svg+xml' }));
     });
-    return logoImg;
+    return marcas[cor];
   }
-
-
-  // ---------------------------------------------------------------- rodapé fixo (logo + nome do app)
-  // Toda imagem que sai do app (compartilhada ou baixada) leva este rodapé. sobreArte: faixa translúcida sobre a arte.
-  function rodapeMarca(ctx, W, H, marca, sobreArte) {
-    var u = W / 1080, faixa = 150 * u, y0 = H - faixa;
-    if (sobreArte) {
-      var g = ctx.createLinearGradient(0, y0, 0, H);
-      g.addColorStop(0, 'rgba(12,24,46,0)'); g.addColorStop(0.55, 'rgba(12,24,46,0.62)'); g.addColorStop(1, 'rgba(12,24,46,0.86)');
-      ctx.fillStyle = g; ctx.fillRect(0, y0, W, faixa);
-    }
+  function rodapeMarca(ctx, W, H, marca, cor) {
+    var u = W / 1080;
     ctx.save();
-    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     ctx.font = '700 ' + Math.round(34 * u) + 'px "Manrope", sans-serif';    // algarismos alinhados (o "2" não fica pequeno)
     try { ctx.letterSpacing = Math.round(7 * u) + 'px'; } catch (e) {}
-    var nome = 'ATOS 2', tw = ctx.measureText(nome).width, lg = marca ? 64 * u : 0, gap = marca ? 20 * u : 0;
+    var nome = 'ATOS 2', tw = ctx.measureText(nome).width, lg = marca ? 76 * u : 0, gap = marca ? 14 * u : 0;
     var x = (W - (lg + gap + tw)) / 2, yc = H - 54 * u;
-    if (marca) ctx.drawImage(marca, x, yc - 48 * u, lg, lg);
-    ctx.fillStyle = '#F1E4C3'; ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 6 * u;
+    if (marca) ctx.drawImage(marca, x, yc - 52 * u, lg, lg);
+    ctx.fillStyle = cor;
     ctx.fillText(nome, x + lg + gap, yc);
     ctx.restore();
+  }
+  function lum(r, g, b) {
+    function f(c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  // Escolhe branco ou azul-marinho conforme o fundo que há sob o rodapé (esc = pixels do canvas por unidade lógica).
+  function corAutomatica(ctx, W, H, esc) {
+    try {
+      var u = W / 1080, t = document.createElement('canvas'); t.width = 24; t.height = 6;
+      var tc = t.getContext('2d');
+      tc.drawImage(ctx.canvas, (W / 2 - 300 * u) * esc, (H - 150 * u) * esc, 600 * u * esc, 120 * u * esc, 0, 0, 24, 6);
+      var d = tc.getImageData(0, 0, 24, 6).data, soma = 0, n = 0;
+      for (var i = 0; i < d.length; i += 4) { soma += lum(d[i], d[i + 1], d[i + 2]); n++; }
+      var L = soma / n, contrasteClaro = 1.05 / (L + 0.05), contrasteEscuro = (L + 0.05) / (lum(20, 40, 75) + 0.05);
+      return contrasteClaro >= contrasteEscuro ? CLARO : ESCURO;
+    } catch (e) { return CLARO; }
+  }
+  async function rodapeAuto(ctx, W, H, esc) {
+    var cor = corAutomatica(ctx, W, H, esc || 1);
+    rodapeMarca(ctx, W, H, await marcaImg(cor), cor);
   }
 
   // ---------------------------------------------------------------- texto → imagem (todo "Compartilhar" do app)
@@ -98,7 +111,7 @@
   // Devolve as páginas (canvas 1080×1350) do texto, cada uma com o rodapé. Textos longos viram várias imagens.
   async function paginasDoTexto(texto, titulo) {
     await fontesProntas();
-    var marca = await logo(), W = 1080, H = 1350, larg = W - 2 * M, topo = 236, base = H - 210;
+    var marca = await marcaImg(CREME), W = 1080, H = 1350, larg = W - 2 * M, topo = 236, base = H - 210;
     var rotulo = String(titulo || '').replace(/^Compartilhar\s*/i, '').trim().toUpperCase();
     var medidor = document.createElement('canvas').getContext('2d');
     var tam = 46, linhas, passo, area = base - topo, paginas;
@@ -135,7 +148,7 @@
         ctx.fillStyle = l.ref ? COR.ref : COR.texto;
         ctx.fillText(l.t, M, y + tam); y += passo;
       });
-      rodapeMarca(ctx, W, H, marca, false);
+      rodapeMarca(ctx, W, H, marca, CREME);
       return c;
     });
   }
@@ -148,7 +161,7 @@
   async function desenhar(canvas, dados, formatoId, larguraPx) {
     var F = FORMATOS.filter(function (f) { return f.id === formatoId; })[0] || FORMATOS[0];
     await fontesProntas();
-    var marca = await logo();
+    var marca = await marcaImg(CREME);
     var W = F.w, larg = W - 2 * M, ws = palavras(dados.versos);
     var medidor = document.createElement('canvas').getContext('2d');
     var topoTxt = 236, rodape = 150;                              // cabeçalho e marca
@@ -195,7 +208,7 @@
     try { ctx.letterSpacing = '0px'; } catch (e) {}
 
     // rodapé fixo: logo + ATOS 2
-    rodapeMarca(ctx, W, H, marca, false);
+    rodapeMarca(ctx, W, H, marca, CREME);
     return { w: W, h: H };
   }
 
@@ -224,5 +237,5 @@
     });
   }
 
-  root.A2Cartao = { FORMATOS: FORMATOS, desenhar: desenhar, abrir: abrir, logo: logo, fontesProntas: fontesProntas, rodape: rodapeMarca, imagensDoTexto: imagensDoTexto, paginasDoTexto: paginasDoTexto };
+  root.A2Cartao = { FORMATOS: FORMATOS, desenhar: desenhar, abrir: abrir, marcaImg: marcaImg, fontesProntas: fontesProntas, rodape: rodapeMarca, rodapeAuto: rodapeAuto, imagensDoTexto: imagensDoTexto, paginasDoTexto: paginasDoTexto };
 })(window);

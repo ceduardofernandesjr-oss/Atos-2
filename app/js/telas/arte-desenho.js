@@ -429,10 +429,10 @@
     });
     g.shadowColor = 'transparent'; g.globalAlpha = 1;
 
-    // rodapé fixo (logo + ATOS 2): aparece no editor, nas prévias e em tudo o que é baixado ou compartilhado
+    // marca d'água fixa (logo + ATOS 2, sem sombra, na cor que combina com o fundo): editor, prévias e tudo o que sai do app
     await A2Cartao.fontesProntas();
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-    A2Cartao.rodape(g, canvas.width, canvas.height, await A2Cartao.logo(), true);
+    await A2Cartao.rodapeAuto(g, canvas.width, canvas.height, 1);
     g.restore();
 
     // converte as caixas para px do canvas

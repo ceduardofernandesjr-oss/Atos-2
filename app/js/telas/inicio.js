@@ -4,16 +4,21 @@
   var h = UI.h, ico = UI.icone;
 
   // ---------- ações comuns ----------
+  // Todo "Compartilhar" do app sai como imagem, com a logo e o nome ATOS 2 no rodapé (textos longos viram várias imagens).
   App.compartilhar = function (texto, titulo) {
     UI.folha(titulo || 'Compartilhar', function (api) {
-      var opcoes = h('div.lista');
-      if (navigator.share) opcoes.appendChild(h('button.item', { on: { click: function () {
-        navigator.share({ text: texto }).then(api.fechar, function () { UI.aviso('O compartilhamento direto não está disponível aqui. Use Copiar ou WhatsApp.', true); });
-      } } }, ico('compartilhar'), h('div.corpo', h('span.titulo', 'Compartilhar pelo aparelho'), h('span.meta', 'Abre as opções do seu celular'))));
-      opcoes.appendChild(h('a.item', { href: 'https://wa.me/?text=' + encodeURIComponent(texto), target: '_blank', rel: 'noopener', style: { textDecoration: 'none' } },
-        ico('compartilhar'), h('div.corpo', h('span.titulo', 'Enviar pelo WhatsApp'), h('span.meta', 'Abre o WhatsApp com o texto pronto'))));
-      opcoes.appendChild(h('button.item', { on: { click: function () { UI.copiar(texto); api.fechar(); } } }, ico('copiar'), h('div.corpo', h('span.titulo', 'Copiar texto'), h('span.meta', 'Para colar em qualquer aplicativo'))));
-      return h('div.form', h('div.cartao', { style: { whiteSpace: 'pre-line', fontFamily: 'var(--f-leitura)' } }, texto), opcoes);
+      var area = h('div', { style: { display: 'grid', gap: '12px', justifyItems: 'center' } }, h('p.sub', 'Gerando a imagem…'));
+      var blobs = [], nomes = [], bt1 = h('button.bt.pri', { disabled: true }, ico('compartilhar'), 'Compartilhar imagem'), bt2 = h('button.bt', { disabled: true }, ico('baixar'), 'Baixar');
+      var base = 'atos2-' + String(titulo || 'compartilhar').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
+      bt1.addEventListener('click', function () { Telas.criar.compartilharImagens(blobs, nomes, titulo, true); });
+      bt2.addEventListener('click', async function () { for (var i = 0; i < blobs.length; i++) await Telas.criar.salvarImagem(blobs[i], nomes[i], titulo, true); });
+      A2Cartao.imagensDoTexto(texto, titulo).then(function (bs) {
+        blobs = bs; nomes = bs.map(function (_, i) { return base + (bs.length > 1 ? '-' + (i + 1) : '') + '.png'; });
+        area.textContent = '';
+        bs.forEach(function (b) { area.appendChild(h('img', { src: URL.createObjectURL(b), alt: 'Imagem para compartilhar', style: { width: '100%', maxWidth: '360px', borderRadius: '14px', boxShadow: 'var(--sombra)' } })); });
+        bt1.disabled = bt2.disabled = false;
+      }, function () { area.textContent = 'Não foi possível gerar a imagem agora. Tente de novo.'; });
+      return h('div.form', area, h('div.linha-bts', { style: { justifyContent: 'center' } }, bt1, bt2));
     });
   };
   App.ehFavorito = function (k) { return !!Dados.obter('favoritos', k); };

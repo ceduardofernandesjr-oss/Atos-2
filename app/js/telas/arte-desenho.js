@@ -451,17 +451,29 @@
     desenharElemento(g, el, n, n, n / 540);
   }
 
-  // Exporta a arte (PNG ou JPG) no tamanho real do formato
+  // Versão de saída da arte: sempre com o rodapé fixo (logo + ATOS 2). A camada "Marca Atos 2" do editor
+  // não é desenhada aqui, para a marca não aparecer duas vezes.
+  async function desenharParaSaida(canvas, spec, larguraAlvo) {
+    var s = JSON.parse(JSON.stringify(A2Arte.migrar(spec)));
+    s.camadas.forEach(function (c) { if (c.papel === 'marca') c.visivel = false; });
+    var r = await desenhar(canvas, s, larguraAlvo);
+    await A2Cartao.fontesProntas();
+    var g = canvas.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0);   // o rodapé usa pixels reais do arquivo
+    A2Cartao.rodape(g, canvas.width, canvas.height, await A2Cartao.logo(), true);
+    return r;
+  }
+
+  // Exporta a arte (PNG ou JPG) no tamanho real do formato, com o rodapé do app
   async function exportar(spec, opcoes) {
     opcoes = opcoes || {};
     var F = A2Arte.formatoDe(A2Arte.migrar(spec)), c = document.createElement('canvas');
     var largura = Math.min(A2Arte.LIMITE_PX, F.w * (opcoes.escala || 1));
     if (F.h * largura / F.w > A2Arte.LIMITE_PX) largura = A2Arte.LIMITE_PX * F.w / F.h;
-    await desenhar(c, spec, Math.round(largura));
+    await desenharParaSaida(c, spec, Math.round(largura));
     var tipo = opcoes.tipo === 'jpeg' ? 'image/jpeg' : 'image/png';
     return new Promise(function (r) { c.toBlob(r, tipo, opcoes.qualidade || 0.92); });
   }
 
-  root.A2Desenho = { desenhar: desenhar, exportar: exportar, textoDaArte: textoDaArte, previaElemento: previaElemento, desenharElemento: desenharElemento,
+  root.A2Desenho = { desenhar: desenhar, desenharParaSaida: desenharParaSaida, exportar: exportar, textoDaArte: textoDaArte, previaElemento: previaElemento, desenharElemento: desenharElemento,
     ICONES: Object.keys(ICONES), fonteCss: fonteCss, garantirFonte: garantirFonte, limparCache: function () { cacheFundo = []; } };
 })(window);

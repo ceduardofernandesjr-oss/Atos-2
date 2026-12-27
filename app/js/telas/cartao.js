@@ -52,6 +52,98 @@
     return logoImg;
   }
 
+
+  // ---------------------------------------------------------------- rodapé fixo (logo + nome do app)
+  // Toda imagem que sai do app (compartilhada ou baixada) leva este rodapé. sobreArte: faixa translúcida sobre a arte.
+  function rodapeMarca(ctx, W, H, marca, sobreArte) {
+    var u = W / 1080, faixa = 150 * u, y0 = H - faixa;
+    if (sobreArte) {
+      var g = ctx.createLinearGradient(0, y0, 0, H);
+      g.addColorStop(0, 'rgba(12,24,46,0)'); g.addColorStop(0.55, 'rgba(12,24,46,0.62)'); g.addColorStop(1, 'rgba(12,24,46,0.86)');
+      ctx.fillStyle = g; ctx.fillRect(0, y0, W, faixa);
+    }
+    ctx.save();
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.font = '700 ' + Math.round(34 * u) + 'px "Manrope", sans-serif';    // algarismos alinhados (o "2" não fica pequeno)
+    try { ctx.letterSpacing = Math.round(7 * u) + 'px'; } catch (e) {}
+    var nome = 'ATOS 2', tw = ctx.measureText(nome).width, lg = marca ? 64 * u : 0, gap = marca ? 20 * u : 0;
+    var x = (W - (lg + gap + tw)) / 2, yc = H - 54 * u;
+    if (marca) ctx.drawImage(marca, x, yc - 48 * u, lg, lg);
+    ctx.fillStyle = '#F1E4C3'; ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 6 * u;
+    ctx.fillText(nome, x + lg + gap, yc);
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------- texto → imagem (todo "Compartilhar" do app)
+  function limparTexto(t) { return String(t || '').replace(/[{}]/g, '').replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').trim(); }
+  function fonteTexto(tam) { return '400 ' + tam + 'px "Literata", Georgia, serif'; }
+  // Quebra o texto em linhas {t, ref, vazia}; "— Autor" (linha de referência) sai em dourado.
+  function linhasDoTexto(ctx, texto, tam, largura) {
+    var out = [];
+    limparTexto(texto).split('\n').forEach(function (par) {
+      par = par.trim();
+      if (!par) { if (out.length && !out[out.length - 1].vazia) out.push({ vazia: true }); return; }
+      var ref = /^[—–-]\s/.test(par);
+      ctx.font = ref ? '600 ' + Math.round(tam * 0.92) + 'px "Cormorant Garamond", Georgia, serif' : fonteTexto(tam);
+      var atual = '';
+      par.split(/\s+/).forEach(function (w) {
+        var teste = atual ? atual + ' ' + w : w;
+        if (atual && ctx.measureText(teste).width > largura) { out.push({ t: atual, ref: ref }); atual = w; } else atual = teste;
+      });
+      if (atual) out.push({ t: atual, ref: ref });
+    });
+    while (out.length && out[out.length - 1].vazia) out.pop();
+    return out;
+  }
+  // Devolve as páginas (canvas 1080×1350) do texto, cada uma com o rodapé. Textos longos viram várias imagens.
+  async function paginasDoTexto(texto, titulo) {
+    await fontesProntas();
+    var marca = await logo(), W = 1080, H = 1350, larg = W - 2 * M, topo = 236, base = H - 210;
+    var rotulo = String(titulo || '').replace(/^Compartilhar\s*/i, '').trim().toUpperCase();
+    var medidor = document.createElement('canvas').getContext('2d');
+    var tam = 46, linhas, passo, area = base - topo, paginas;
+    function dividir() {
+      linhas = linhasDoTexto(medidor, texto, tam, larg); passo = tam * 1.5; paginas = [[]];
+      var y = 0;
+      linhas.forEach(function (l) {
+        var alt = l.vazia ? passo * 0.6 : passo;
+        if (y + alt > area && paginas[paginas.length - 1].length) { paginas.push([]); y = 0; if (l.vazia) return; }
+        paginas[paginas.length - 1].push(l); y += alt;
+      });
+    }
+    for (tam = 46; tam >= 36; tam -= 2) { dividir(); if (paginas.length === 1) break; }
+    if (paginas.length > 1) { tam = 38; dividir(); }
+    return paginas.map(function (pg, n) {
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = COR.fundo; ctx.fillRect(0, 0, W, H);
+      var g = ctx.createRadialGradient(W - 120, 120, 0, W - 120, 120, 640);
+      g.addColorStop(0, COR.brilho + '0.24)'); g.addColorStop(0.45, COR.brilho + '0.08)'); g.addColorStop(1, COR.brilho + '0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+      if (rotulo) {
+        ctx.font = '700 32px "Manrope", sans-serif'; ctx.fillStyle = COR.rotulo;
+        try { ctx.letterSpacing = '5px'; } catch (e) {}
+        ctx.fillText(rotulo.length > 34 ? rotulo.slice(0, 33) + '…' : rotulo, M, 150);
+        try { ctx.letterSpacing = '0px'; } catch (e) {}
+      }
+      if (paginas.length > 1) { ctx.font = '500 32px "Manrope", sans-serif'; ctx.fillStyle = COR.data; ctx.textAlign = 'right'; ctx.fillText((n + 1) + '/' + paginas.length, W - M, 150); ctx.textAlign = 'left'; }
+      var y = topo;
+      pg.forEach(function (l) {
+        if (l.vazia) { y += passo * 0.6; return; }
+        ctx.font = l.ref ? '600 ' + Math.round(tam * 0.92) + 'px "Cormorant Garamond", Georgia, serif' : fonteTexto(tam);
+        ctx.fillStyle = l.ref ? COR.ref : COR.texto;
+        ctx.fillText(l.t, M, y + tam); y += passo;
+      });
+      rodapeMarca(ctx, W, H, marca, false);
+      return c;
+    });
+  }
+  async function imagensDoTexto(texto, titulo) {
+    var cs = await paginasDoTexto(texto, titulo);
+    return Promise.all(cs.map(function (c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }));
+  }
+
   // dados: { versos:[{t}], ref:'Romanos 5:8', sigla:'ONBV', data:'3 de novembro' }
   async function desenhar(canvas, dados, formatoId, larguraPx) {
     var F = FORMATOS.filter(function (f) { return f.id === formatoId; })[0] || FORMATOS[0];
@@ -102,16 +194,8 @@
     ctx.fillText(dados.ref + ' · ' + dados.sigla, M, yRef);
     try { ctx.letterSpacing = '0px'; } catch (e) {}
 
-    // marca discreta no rodapé
-    var yM = H - 74;
-    if (marca) ctx.drawImage(marca, M, yM - 44, 56, 56);
-    ctx.font = '600 32px "Cormorant Garamond", Georgia, serif'; ctx.fillStyle = COR.ref; ctx.globalAlpha = 0.85;
-    try { ctx.letterSpacing = '4px'; } catch (e) {}
-    ctx.fillText('ATOS 2', M + (marca ? 74 : 0), yM - 4);
-    try { ctx.letterSpacing = '0px'; } catch (e) {}
-    ctx.font = 'italic 500 26px "Cormorant Garamond", Georgia, serif'; ctx.fillStyle = COR.data; ctx.textAlign = 'right';
-    ctx.fillText('De volta à doutrina dos apóstolos', W - M, yM - 4);
-    ctx.globalAlpha = 1;
+    // rodapé fixo: logo + ATOS 2
+    rodapeMarca(ctx, W, H, marca, false);
     return { w: W, h: H };
   }
 
@@ -123,7 +207,7 @@
     return new Promise(function (r) { c.toBlob(r, 'image/png'); });
   }
 
-  // Folha de compartilhamento: prévia, formato, compartilhar a imagem, baixar ou mandar só o texto.
+  // Folha de compartilhamento: prévia, formato, compartilhar a imagem ou baixar. Só sai imagem, com o rodapé do ATOS 2.
   function abrir(dados, textoCitacao) {
     var fmt = 'cartao';
     UI.folha('Compartilhar versículo do dia', function (api) {
@@ -136,10 +220,9 @@
       return h('div.form', cv, chips,
         h('div.linha-bts', { style: { justifyContent: 'center' } },
           h('button.bt.pri', { on: { click: async function () { var b = await gerar(dados, fmt); Telas.criar.compartilharImagem(b, nomeArquivo(dados, fmt), textoCitacao); } } }, ico('compartilhar'), 'Compartilhar imagem'),
-          h('button.bt', { on: { click: async function () { var b = await gerar(dados, fmt); Telas.criar.salvarImagem(b, nomeArquivo(dados, fmt), dados.ref); } } }, ico('baixar'), 'Baixar'),
-          h('button.bt', { on: { click: function () { api.fechar(); App.compartilhar(textoCitacao, 'Compartilhar versículo'); } } }, ico('copiar'), 'Só o texto')));
+          h('button.bt', { on: { click: async function () { var b = await gerar(dados, fmt); Telas.criar.salvarImagem(b, nomeArquivo(dados, fmt), dados.ref); } } }, ico('baixar'), 'Baixar')));
     });
   }
 
-  root.A2Cartao = { FORMATOS: FORMATOS, desenhar: desenhar, abrir: abrir };
+  root.A2Cartao = { FORMATOS: FORMATOS, desenhar: desenhar, abrir: abrir, logo: logo, fontesProntas: fontesProntas, rodape: rodapeMarca, imagensDoTexto: imagensDoTexto, paginasDoTexto: paginasDoTexto };
 })(window);

@@ -46,29 +46,31 @@
   function avisarFotoSemTexto() { UI.aviso('Mostre o versículo ou um texto: as fotos da biblioteca só podem sair com texto por cima.', true); }
 
   // Salva uma imagem: pelo download do claude.ai, pelo navegador ou, em último caso, mostrando a imagem.
-  async function salvarImagem(blob, nome, ref) {
+  async function salvarImagem(blob, nome, ref, semRegistro) {
     var dl = root.claude && root.claude.use ? await root.claude.use('downloads') : null;
     if (dl) {
-      try { await dl.save({ filename: nome, data: blob }); UI.aviso('Imagem salva.'); App.registrar('arte', { titulo: 'Arte exportada', ref: ref }); return true; }
+      try { await dl.save({ filename: nome, data: blob }); UI.aviso('Imagem salva.'); if (!semRegistro) App.registrar('arte', { titulo: 'Arte exportada', ref: ref }); return true; }
       catch (e) { if (e && e.code === 'declined') return false; }
     } else {
-      try { var a = h('a', { href: URL.createObjectURL(blob), download: nome }); document.body.appendChild(a); a.click(); a.remove(); App.registrar('arte', { titulo: 'Arte exportada', ref: ref }); }
+      try { var a = h('a', { href: URL.createObjectURL(blob), download: nome }); document.body.appendChild(a); a.click(); a.remove(); if (!semRegistro) App.registrar('arte', { titulo: 'Arte exportada', ref: ref }); }
       catch (e) { /* segue para a visualização */ }
     }
     var url = URL.createObjectURL(blob);
     UI.folha('Salvar imagem', h('div.form', h('p.sub', 'Se o download não começou, toque e segure a imagem para salvar na galeria do aparelho.'), h('img', { src: url, alt: 'Arte gerada', style: { width: '100%', borderRadius: '12px' } })));
     return true;
   }
-  // Compartilha uma imagem pelo menu do aparelho; sem suporte, oferece o texto.
-  async function compartilharImagem(blob, nome, texto) {
+  // Compartilha imagens pelo menu do aparelho; sem suporte, baixa as imagens (o app só compartilha imagem).
+  async function compartilharImagens(blobs, nomes, ref, semRegistro) {
     try {
-      var arq = new File([blob], nome, { type: blob.type || 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [arq] })) { await navigator.share({ files: [arq] }); return true; }
+      var arqs = blobs.map(function (b, i) { return new File([b], nomes[i], { type: b.type || 'image/png' }); });
+      if (navigator.canShare && navigator.canShare({ files: arqs })) { await navigator.share({ files: arqs }); return true; }
     } catch (e) { if (e && e.name === 'AbortError') return false; }
-    UI.aviso('Neste ambiente, baixe a imagem e compartilhe pela galeria. O texto pode ser enviado agora.');
-    if (texto) App.compartilhar(texto, 'Compartilhar');
-    return false;
+    UI.aviso('Este aparelho não abre o compartilhamento direto. A imagem será baixada para você enviar pela galeria.');
+    var ok = true;
+    for (var i = 0; i < blobs.length; i++) ok = (await salvarImagem(blobs[i], nomes[i], ref, semRegistro)) && ok;
+    return ok;
   }
+  function compartilharImagem(blob, nome, textoIgnorado, ref) { return compartilharImagens([blob], [nome], ref); }
   async function gerarArquivo(spec, opcoes) {
     opcoes = opcoes || {};
     var cont = await A2Desenho.textoDaArte(spec).catch(function () { return null; });
@@ -1274,7 +1276,7 @@
       var img = h('img.previa-export', { alt: 'Prévia da arte' }), info = h('p.sub', { style: { textAlign: 'center' } });
       function atualizar() {
         var F = A2Arte.formatoDe(spec); info.textContent = F.nome + ' · ' + F.w + ' × ' + F.h + ' px · ' + (op.tipo === 'jpeg' ? 'JPG ' + Math.round(op.qualidade * 100) + '%' : 'PNG');
-        var c = document.createElement('canvas'); A2Desenho.desenhar(c, spec, 640).then(function () { img.src = c.toDataURL('image/jpeg', 0.85); });
+        var c = document.createElement('canvas'); A2Desenho.desenharParaSaida(c, spec, 640).then(function () { img.src = c.toDataURL('image/jpeg', 0.85); });
       }
       var qual = h('div', deslizadorSimples('Qualidade do JPG', op.qualidade, 0.6, 1, 0.01, pct, function (v) { op.qualidade = v; atualizar(); }));
       qual.hidden = true;
@@ -1400,6 +1402,6 @@
   // Compatível com a v1: desenha qualquer arte (v1 ou v2) num canvas
   function desenharArte(canvas, spec, largura) { return A2Desenho.desenhar(canvas, spec, largura); }
 
-  root.Telas.criar = { render: render, comVersiculo: comVersiculo, abrirInspiracoes: abrirInspiracoes, abrirArte: abrirArtePorId, baixarArte: baixarArte, compartilharArte: compartilharArte, desenharArte: desenharArte, salvarImagem: salvarImagem, compartilharImagem: compartilharImagem,
+  root.Telas.criar = { render: render, comVersiculo: comVersiculo, abrirInspiracoes: abrirInspiracoes, abrirArte: abrirArtePorId, baixarArte: baixarArte, compartilharArte: compartilharArte, desenharArte: desenharArte, salvarImagem: salvarImagem, compartilharImagem: compartilharImagem, compartilharImagens: compartilharImagens,
     _estado: function () { return E; } };
 })(window);

@@ -178,3 +178,14 @@ test('sincronização: vence a alteração mais recente; empate decidido pelo ap
   assert.deepEqual(Y.pendentes({ k1: { t: 3 }, k2: { t: 1, dev: 'x' } }, { k1: { t: 2 }, k2: { t: 1, dev: 'x' } }), ['k1']);
   assert.match(Y.idDoc('fav', 'JHN.3.16 ç/x'), /^[A-Za-z0-9_\-.~:@+]+$/);
 });
+
+test('Mural: toda curiosidade tem tópico, fontes e id único', () => {
+  const M = require('../app/js/nucleo/mural.js');
+  const ids = new Set();
+  for (const c of M.CURIOSIDADES) {
+    assert.ok(M.TOPICOS.includes(c.topico), 'tópico inválido em ' + c.id);
+    assert.ok(c.fontes.length > 0 && c.texto && c.titulo, 'item incompleto: ' + c.id);
+    assert.ok(!ids.has(c.id), 'id repetido: ' + c.id); ids.add(c.id);
+  }
+  for (const t of M.TOPICOS) assert.ok(M.CURIOSIDADES.some(c => c.topico === t), 'tópico vazio: ' + t);
+});

@@ -251,6 +251,12 @@
       fontes: ['2 Reis 17:6', '“The Annals of Sargon II, c. 722 BCE” (Center for Online Judaic Studies)'], refs: ['2Rs 17:6'] }
   ];
 
+  // Tópicos do Mural: agrupam as curiosidades por assunto (o "tema" de cada item continua como selo do cartão).
+  var TOPICOS = ['Atos dos Apóstolos', 'Exílio na Babilônia', 'Os levitas', 'As tribos de Israel', 'História da Bíblia', 'Reforma'];
+  var TOPICO_DO_TEMA = { 'Bíblia em português': 'História da Bíblia', 'Como a Bíblia foi organizada': 'História da Bíblia', 'Traduções antigas': 'História da Bíblia',
+    'Imprensa': 'História da Bíblia', 'Arqueologia': 'História da Bíblia', 'Reforma': 'Reforma', 'Na própria Bíblia': 'Atos dos Apóstolos' };
+  CURIOSIDADES.forEach(function (c) { c.topico = TOPICO_DO_TEMA[c.tema] || c.tema; });
+
   // ------------------------------------------------------------------ estatísticas calculadas
   /**
    * indice: { livros:[{id, versos:[n por capítulo]}] } na ordem canônica.
@@ -309,7 +315,7 @@
     return { maisLongo: longo, maisCurto: curto, maisCurtos: curtos, palavras: palavras };
   }
 
-  var API = { TESES_INTRO: TESES_INTRO, TESES_GRUPOS: TESES_GRUPOS, TESES: TESES, GLOSSARIO: GLOSSARIO, CURIOSIDADES: CURIOSIDADES,
+  var API = { TESES_INTRO: TESES_INTRO, TESES_GRUPOS: TESES_GRUPOS, TESES: TESES, GLOSSARIO: GLOSSARIO, CURIOSIDADES: CURIOSIDADES, TOPICOS: TOPICOS,
     estatisticas: estatisticas, extremosDoTexto: extremosDoTexto };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.A2Mural = API;

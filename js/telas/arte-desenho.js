@@ -390,7 +390,7 @@
     }
 
     spec.camadas.forEach(function (c) {
-      if (c.visivel === false) return;
+      if (c.visivel === false || c.papel === 'marca') return;   // a marca agora é o rodapé fixo, desenhado ao final
       if (c.tipo === 'elemento') { caixas[c.id] = desenharElemento(g, c, W, H, u); return; }
       if (c.papel === 'versiculo' && blocoV) {
         g.save(); g.translate(blocoV.px, blocoV.py); g.rotate(blocoV.rot); g.translate(-blocoV.px, -blocoV.py);
@@ -429,6 +429,12 @@
     });
     g.shadowColor = 'transparent'; g.globalAlpha = 1;
 
+    // rodapé fixo (logo + ATOS 2): aparece no editor, nas prévias e em tudo o que é baixado ou compartilhado
+    await A2Cartao.fontesProntas();
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    A2Cartao.rodape(g, canvas.width, canvas.height, await A2Cartao.logo(), true);
+    g.restore();
+
     // converte as caixas para px do canvas
     Object.keys(caixas).forEach(function (k) {
       var b = caixas[k]; if (!b) { delete caixas[k]; return; }
@@ -451,17 +457,20 @@
     desenharElemento(g, el, n, n, n / 540);
   }
 
-  // Exporta a arte (PNG ou JPG) no tamanho real do formato
+  // Versão de saída = a própria desenhar (o rodapé fixo já faz parte do desenho).
+  function desenharParaSaida(canvas, spec, larguraAlvo) { return desenhar(canvas, spec, larguraAlvo); }
+
+  // Exporta a arte (PNG ou JPG) no tamanho real do formato, com o rodapé do app
   async function exportar(spec, opcoes) {
     opcoes = opcoes || {};
     var F = A2Arte.formatoDe(A2Arte.migrar(spec)), c = document.createElement('canvas');
     var largura = Math.min(A2Arte.LIMITE_PX, F.w * (opcoes.escala || 1));
     if (F.h * largura / F.w > A2Arte.LIMITE_PX) largura = A2Arte.LIMITE_PX * F.w / F.h;
-    await desenhar(c, spec, Math.round(largura));
+    await desenharParaSaida(c, spec, Math.round(largura));
     var tipo = opcoes.tipo === 'jpeg' ? 'image/jpeg' : 'image/png';
     return new Promise(function (r) { c.toBlob(r, tipo, opcoes.qualidade || 0.92); });
   }
 
-  root.A2Desenho = { desenhar: desenhar, exportar: exportar, textoDaArte: textoDaArte, previaElemento: previaElemento, desenharElemento: desenharElemento,
+  root.A2Desenho = { desenhar: desenhar, desenharParaSaida: desenharParaSaida, exportar: exportar, textoDaArte: textoDaArte, previaElemento: previaElemento, desenharElemento: desenharElemento,
     ICONES: Object.keys(ICONES), fonteCss: fonteCss, garantirFonte: garantirFonte, limparCache: function () { cacheFundo = []; } };
 })(window);
